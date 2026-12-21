@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpanBench: When Does Bidirectional Generation Help? Masked Diffusion for Multi-Span Infilling and Local Editing</title>
+<meta name="citation_author" content="Ashraf Shaik">
+<meta name="citation_author_institution" content="CoreWeave">
+<meta name="citation_title" content="SpanBench: When Does Bidirectional Generation Help? Masked Diffusion for Multi-Span Infilling and Local Editing">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_pdf_url" content="https://moonshot-s.github.io/spanbench/spanbench.pdf">
+<link rel="canonical" href="https://moonshot-s.github.io/spanbench/">
+<meta name="description" content="SpanBench tests how mask length affects Dream-Coder and what happens when a coding assistant asks Qwen for one name and reuses it across a program.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="main.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="paperIcon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="codeIcon" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="dataIcon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+<symbol id="quoteIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 5h8v8l-4 6H3l4-6H3zm11 0h8v8l-4 6h-4l4-6h-4z"/></symbol>
+<symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
+<symbol id="mailIcon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header id="nav">
+  <div class="wrap navrow">
+    <a class="brand" href="#main" aria-label="SpanBench home"><img src="mark.svg" alt="" width="29" height="29">SpanBench</a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu <svg class="icon" aria-hidden="true"><path d="M1 4h16M1 10h16M1 16h16"/></svg></button>
+    <nav id="links" aria-label="Page sections">
+      <a href="#canvas">Diffusion</a><a href="#abstract">Abstract</a><a href="#example">Example</a><a href="#results">Controls</a><a href="#repair">Repair</a><a href="#audit">Edits</a><a href="#structure">Signatures</a><a href="#cite">BibTeX</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="title">
+  <div class="wrap intro">
+    <p class="venue"><a href="https://openreview.net/forum?id=tTHr8fPbXm" target="_blank" rel="noopener">DiffuLM Workshop at NeurIPS 2026</a> <span aria-hidden="true">·</span> <span>Accepted as a poster</span></p>
+    <h1 id="title">SpanBench: When Does Bidirectional Generation Help?</h1>
+    <p class="subtitle">Masked Diffusion for Multi-Span Infilling and Local Editing</p>
+    <a href="mailto:ashaik@coreweave.com" class="author">Ashraf Shaik <svg class="icon" aria-hidden="true"><use href="#mailIcon"/></svg></a>
+    <p class="affiliation">CoreWeave</p>
+    <div class="actions">
+       <a class="btn" href="spanbench.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#paperIcon"/></svg>Paper</a>
+       <a class="btn" href="https://github.com/moonshot-s/spanbench" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#codeIcon"/></svg>GitHub</a>
+       <a class="btn" href="spanbench-results.zip" download><svg class="icon" aria-hidden="true"><use href="#dataIcon"/></svg>Data</a>
+       <a class="btn" href="#cite"><svg class="icon" aria-hidden="true"><use href="#quoteIcon"/></svg>BibTeX</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap motivation" aria-labelledby="motivationTitle">
+  <div>
+    <h2 id="motivationTitle">Renaming a parameter</h2>
+    <p>Editing a program often requires changing several parts of it together. Renaming the <code>width</code> parameter of <code>resize</code> changes the function definition and the keyword in each call. The attribute <code>photo.width</code> stays the same.</p>
+    <p>If the developer supplies the new name, the editor can insert it directly. Otherwise it can ask the model for one suggestion, reuse it at the linked sites and run the tests. Copying makes the names agree. A legal name can still break the program.</p>
+  </div>
+  <figure class="renameDemo" aria-label="Example of a parameter change in Python">
+    <div class="codebox">
+      <div class="sample">
+        <b>Before</b>
+        <code>def resize(photo, <span><mark class="bad">width</mark>): ...</span></code>
+        <code>resize(photo, <span><mark class="bad">width</mark>=photo.width)</span></code>
+      </div>
+      <div class="sample">
+        <b>After</b>
+        <code>def resize(photo, <span><mark>target_width</mark>): ...</span></code>
+        <code>resize(photo, <span><mark>target_width</mark>=photo.width)</span></code>
+      </div>
+    </div>
+    <figcaption>SpanBench supplies the edit locations. Most tasks test whether a model can repeat a usable name across those locations.</figcaption>
+  </figure>
+</section>
+
+<figure class="wrap teaser" id="canvas" aria-labelledby="teaserTitle">
+  <p class="kicker">Masked diffusion · Dream-Coder 7B</p>
+  <h2 id="teaserTitle">Mask length and missing names</h2>
+  <p class="teaserIntro">We removed a name everywhere it appeared in a Python program. One rule gave Dream-Coder three mask tokens per gap. The other split eight mask tokens evenly across the gaps. Neither rule used the original name’s length. Each slot holds one token.</p>
+  <div class="canvasControls">
+    <div class="choices" id="canvasSplit" role="group" aria-label="Matched programs">
+      <button data-value="dev" aria-pressed="true">Development</button><button data-value="held" aria-pressed="false">Held out</button>
+    </div>
+    <div class="choices" id="canvasGaps" role="group" aria-label="Missing occurrences">
+      <button data-value="1" aria-pressed="false">1 gap</button><button data-value="2" aria-pressed="false">2 gaps</button><button data-value="4" aria-pressed="false">4 gaps</button><button data-value="8" aria-pressed="true">8 gaps</button>
+    </div>
+  </div>
+  <div class="heroChart" aria-live="polite" aria-atomic="true">
+    <div class="flowTitle"><span id="fsLabel"></span><span id="ftLabel"></span></div>
+    <div class="flowCounts"><span id="fsScore"></span><span id="ftScore"></span></div>
+    <svg id="flow" viewBox="0 0 760 224" aria-hidden="true"></svg>
+    <div class="legend"><span class="key yes">Solved</span><span class="key no">Unsolved</span></div>
+    <p id="pairedStory"></p>
+    <p class="meta" id="pairNote"></p>
+  </div>
+  <figcaption>Each line follows one program across the two runs. For the 213 held-out pairs, wider bands represent more programs. The held-out programs have at most four gaps.<br><br>The largest change came with <strong>one gap</strong>. Dream-Coder solved 21 of 35 development programs with three slots and none with eight. All 35 longer answers were invalid Python names. We included those failures in the overall score of 508 out of 1,000.</figcaption>
+  <details class="inference"><summary>Confidence intervals and tests</summary>
+    <p id="uncertainty"></p><p>Several programs can come from the same source. We kept them together when we resampled the data and used Holm’s method to adjust for the seven comparisons in this chart.</p>
+  </details>
+</figure>
+
+<section id="abstract" class="wrap section">
+  <h2>Abstract</h2>
+  <div id="paperAbstract"><p>Masked diffusion lets Dream-Coder fill several gaps at once, but the editor must choose their lengths in advance. We compare Dream-Coder with Qwen2.5-Coder 7B, the autoregressive model used to initialize it. SpanBench is a diagnostic suite for Python programs and English Wikipedia passages. Most tasks test whether a model can repeat a usable name. We removed one identifier from eight places in each of 29 development programs. Any consistent replacement that passed the tests counted. We gave Dream-Coder one mask token per gap regardless of the original name's length. It solved all 29 on the first try. Qwen solved 22 when asked for all eight names together with a one-token hint. With three masks per gap for Dream-Coder and a three-token hint for Qwen, both solved 21. Qwen could use more or fewer tokens than suggested. When we copied its first answer to every gap, 25 programs passed. The difference between copying and asking for all eight names was inconclusive. Neither model clearly led on held-out renames or edits to function definitions and calls. Restricting renames to marked words preserved the surrounding text by construction. When a coding assistant knows which sites share a name, it can ask for the name once, reuse it at those sites and run the tests.</p></div>
+</section>
+<section class="wrap split section" id="example">
+  <div>
+    <p class="kicker">Python example</p>
+    <h2>Eight uses of the same name</h2>
+    <p>This function finds the path with the smallest sum through a triangle of numbers. We removed the name of the triangle from the function definition and the seven places that use it.</p>
+    <p>With three slots per gap, Dream-Coder failed on eight programs. In five of them, including this one, it repeated an invalid Python name at every gap.</p>
+    <div class="callout" aria-live="polite"><b id="exTitle"></b><p id="exNote"></p></div>
+  </div>
+  <figure class="demo">
+    <div class="codebox">
+      <div class="choices" id="modes" role="group" aria-label="Recorded answers for this example">
+        <button data-value="fs" aria-pressed="true">Dream-Coder · 3 slots</button><button data-value="ft" aria-pressed="false">Dream-Coder · 1 slot</button>
+        <button data-value="separate" aria-pressed="false">Qwen · separate</button><button data-value="joint" aria-pressed="false">Qwen · joint</button><button data-value="copy" aria-pressed="false">Qwen · copy first</button>
+      </div>
+      <pre aria-label="Reconstructed Python fills" tabindex="0"><code id="snippet"></code></pre>
+      <div class="codefoot"><span>Python · 8 gaps</span><strong id="verdict"></strong></div>
+    </div>
+    <figcaption>The highlights show what each model wrote, with outer whitespace removed. We suggested three tokens per gap to Qwen. Excerpt adapted from <a href="https://github.com/google-research/google-research/tree/master/mbpp" target="_blank" rel="noopener">MBPP task 974</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Formatted to fit the screen.</figcaption>
+  </figure>
+</section>
+
+<section id="results" class="tint">
+ <div class="wrap section">
+   <p class="kicker">Qwen2.5-Coder</p>
+   <h2>Asking for all eight names together</h2>
+   <p class="lead">With three slots per gap, Dream-Coder solved 21 of 29 programs. Qwen solved one with sequential fill-in-the-middle (FIM), where later gaps were left blank. When we numbered all the gaps and asked Qwen to fill them in one response, it also solved 21. Each model solved seven programs the other missed.</p>
+   <div class="panel">
+     <div class="panelhead"><h3>Programs that passed the tests</h3>
+       <div class="choices" id="gaps" role="group" aria-label="Number of gaps"><button data-value="2" aria-pressed="false">2 gaps</button><button data-value="4" aria-pressed="false">4 gaps</button><button data-value="8" aria-pressed="true">8 gaps</button></div>
+     </div>
+     <p class="meta" id="population"></p>
+     <div class="comparison">
+       <div id="bars" aria-label="Cases solved by protocol"></div>
+       <div id="paired" aria-live="polite"></div>
+     </div>
+     <div class="smallnote">Within each group we tested all methods on the same programs. Different groups used different programs. All eight-gap cases came from the development set.</div>
+     <div class="slotnote"><b>Changing the number of tokens per gap</b><p id="slots" aria-live="polite"></p></div>
+   </div>
+   <div class="subrow">
+     <h3>What counts as a correct name</h3>
+     <p>All 29 of Qwen’s first suggestions in the eight-gap comparison were legal Python names. Four programs still failed when we copied the name to every gap. We also tried writing <code>SpanName</code> in every gap without reading the text or limiting the number of tokens. That passed all <b>1,662</b> repeated-name tasks. Only 93 infilling cases tested whether different answers fit together.</p>
+   </div>
+ </div>
+</section>
+
+<section id="repair" class="wrap section">
+  <p class="kicker">Saved answers</p>
+  <h2>Trying names the model already suggested</h2>
+  <p class="lead">When a program failed, we took the first name the model suggested and tried it in every gap. If that failed, we tried the next distinct name. We skipped empty names and answers we had already checked. We stopped when the program passed, we ran out of names or we had checked four answers, including the original.</p>
+  <div class="panel repairPanel">
+    <div class="panelhead">
+      <h3>Programs solved out of 29</h3>
+      <div class="choices" id="allocation" role="group" aria-label="Mask slots per gap">
+        <button data-value="3" aria-pressed="true">3 slots per gap</button><button data-value="1" aria-pressed="false">1 slot per gap</button>
+      </div>
+    </div>
+    <p class="meta">We checked the saved answers from both base models on the same 29 development programs from 27 sources. Neither model generated new text.</p>
+    <div class="scroll">
+      <table aria-label="Programs solved by maximum number of checks per program">
+        <thead><tr><th scope="col">Initial answer</th><th scope="col">1 check</th><th scope="col">Up to 2</th><th scope="col">Up to 3</th><th scope="col">Up to 4</th></tr></thead>
+        <tbody id="checks"></tbody>
+      </table>
+    </div>
+    <div class="readout" aria-live="polite" aria-atomic="true"><b id="outcome"></b><p id="contrast"></p></div>
+    <p class="smallnote" id="used"></p>
+    <p class="slotnote" id="repairLimit"></p>
+  </div>
+  <div class="subrow">
+    <h3>Why the number of checks varies</h3>
+    <p>If a model repeats one invalid name, the editor has nothing else to try. If it suggests several names, the editor can try each one. The limit was the same for both models. Their prompts and computation costs still differed.</p>
+  </div>
+</section>
+
+<section class="wrap section split" id="audit">
+ <div>
+   <p class="kicker">Local editing</p>
+   <h2>Replacing “Fame” with “Solace”</h2>
+   <p>In a Wikipedia passage, we asked Qwen to change just the word <b>Fame</b> in “Hall of Fame.” Qwen returned the whole phrase “Hall of Solace.” The editor left the original “Hall of” in place and inserted the answer after it.</p>
+   <div class="quote">Hall of <mark id="rename">Hall of Solace</mark></div>
+   <p class="explain" id="reason" aria-live="polite"></p>
+ </div>
+ <div class="panel auditbox">
+   <h3>Held-out renames</h3>
+   <p class="meta">We asked both models to make the same changes to 102 passages.</p>
+   <div class="choices" id="rule" role="group" aria-label="Rename scoring"><button data-value="old" aria-pressed="false">Original count</button><button data-value="exact" aria-pressed="true">Exact edit</button></div>
+   <div class="scores" id="scores" aria-live="polite"></div>
+   <p class="meta" id="boundsNote"></p>
+   <p class="smallnote">Under the original rule, Dream-Coder led Qwen patches by 5.9 percentage points. The 95% interval ran from −1.0 to +13.3, so the result was inconclusive.</p>
+ </div>
+</section>
+
+<section id="evidence" class="tint">
+ <div class="wrap section">
+ <p class="kicker">New answers</p>
+ <h2>Giving each model another try</h2>
+ <p class="lead">On the held-out set, Dream-Coder solved 396 cases on its first attempt and 404 after we masked likely errors and let it fill them again. A separate run without retries solved 394. Qwen Instruct received written feedback and could change any answer. Both models had up to four attempts and used the scoring tests for feedback.</p>
+ <div class="panel">
+   <div class="panelhead"><h3>Infilling across tasks</h3><div class="choices" id="split" role="group" aria-label="Evaluation split"><button data-value="dev" aria-pressed="false">Development</button><button data-value="held" aria-pressed="true">Held out</button></div></div>
+   <p class="meta" id="costPopulation" aria-live="polite"></p>
+   <div class="scroll"><table><thead><tr><th scope="col">System</th><th scope="col">Solved</th><th scope="col">Success</th><th scope="col">Seconds</th><th scope="col">NFE</th></tr></thead><tbody id="runs"></tbody></table></div>
+   <div class="smallnote">Times include verification on one H100 GPU, one case at a time. NFE is the number of forward passes through the model. Each pass can process a different number of tokens. We did not run the base Qwen JSON methods on the held-out set. Table 1 in the paper gives confidence intervals.</div>
+ </div>
+ <div id="structure" class="structure">
+   <p class="kicker">Function signatures and calls</p>
+   <h2>Matching arguments to parameters</h2>
+   <p class="lead">A function might take parameters <code>x, y</code> while a call passes <code>3, 4</code>. The two answers have to fit together. On the first try, Qwen using fill-in-the-middle solved <strong>46 of 89</strong> development cases and Dream-Coder solved <strong>42 of 89</strong>.</p>
+   <div class="panel">
+     <h3>Programs solved on the first attempt</h3>
+     <p class="meta">Development · 89 cases from 46 sources · base models</p>
+     <div class="scroll">
+       <table aria-label="First-attempt scores for function signatures and calls">
+         <thead><tr><th scope="col">Allocation</th><th scope="col">Qwen FIM</th><th scope="col">Dream-Coder</th></tr></thead>
+         <tbody id="signatureRows"><tr><th scope="row">2 gaps · fixed per gap</th><td data-label="Qwen FIM">24/42</td><td data-label="Dream-Coder">20/42</td></tr><tr><th scope="row">2 gaps · fixed total</th><td data-label="Qwen FIM">21/39</td><td data-label="Dream-Coder">15/39</td></tr><tr><th scope="row">4 gaps · fixed per gap</th><td data-label="Qwen FIM">1/8</td><td data-label="Dream-Coder">7/8</td></tr></tbody>
+       </table>
+     </div>
+     <p class="smallnote">We started with three slots per gap or eight in total. We added space when needed to fit an argument list. The two groups used different sets of programs.</p>
+     <div class="readout">
+       <b>FIM solved more two-gap cases. Dream-Coder solved more four-gap cases.</b>
+       <p>Only eight cases had four gaps, and they came from seven sources. Across all 89 cases, FIM led by 4.5 percentage points. The 95% interval of −14.0 to +22.1 is too wide to establish which model does better.</p>
+     </div>
+   </div>
+   <div class="subrow">
+     <h3>Base Qwen and Qwen Instruct</h3>
+     <p>When we asked for all the fills together, base Qwen solved 13 cases. Qwen Instruct with its chat template solved 45. Only four held-out cases tested signatures and calls.</p>
+   </div>
+ </div>
+ <section class="implications" aria-labelledby="implicationsTitle">
+   <h2 id="implicationsTitle">Choosing how to make an edit</h2>
+   <p>In the <code>resize</code> example, once the editor knows which uses of <code>width</code> refer to the parameter, it can insert the new name directly. A script solved all 234 article renames that way. Finding the right places to edit is a separate problem that SpanBench doesn’t test.</p>
+   <p>With a three-token hint, copying Qwen’s first suggestion solved 25 of 29 development programs. Asking for all eight names together solved 21. Only four programs passed with one method and failed with the other. All four favored copying, but the difference was inconclusive (two-sided exact McNemar test, <i>p</i> = 0.125).</p>
+   <p>Qwen could use a different length from the one we suggested. We counted the tokens in each first suggestion on its own using the published Qwen tokenizer. In 26 of 29 cases, the name took fewer than three tokens. We didn’t test a prompt without a length hint.</p>
+   <p>Dividing eight masks across eight gaps gave Dream-Coder one token per gap. It solved all 29 programs on the first try. Any consistent name that passed the tests counted, so we learned little about predicting the length of a specific replacement. For a new project, we’d choose a mask rule on development examples and test it unchanged on new programs.</p>
+ </section>
+ <details><summary>How closely are the models related?</summary><p>The <a href="https://arxiv.org/abs/2509.01142" target="_blank" rel="noopener">Dream-Coder authors</a> started with Qwen2.5-Coder 7B and continued training it for masked diffusion. The published base vocabularies and merge rules match. Dream-Coder adds special tokens for masking and the start of text. Training and decoding also differ, so these results cannot isolate the effect of bidirectional attention. The code download includes the comparison in <code>docs/tokenizers.txt</code>.</p></details>
+ <details><summary>What tasks are in SpanBench?</summary><p>SpanBench is a diagnostic suite. Writing the same valid name everywhere passed all 1,662 name tasks when we ignored token limits. The 93 cases involving function definitions and calls test whether different fills work together. Each completed Python program had to pass its tests. In Wikipedia passages we checked whether repeated names agreed and followed a capitalization pattern. We also asked for exact renames at marked locations. A script given the locations and the replacement name solved all 234 renames.</p></details>
+ <details><summary>How far do these results generalize?</summary><p>We compared two 7B code models on 1,132 development cases and 857 held-out cases. In 24 of the 29 eight-gap programs, the gaps spanned more than 200 characters. None of the held-out programs had eight gaps. We cannot tell how either model would do if we added gaps to the same programs, or how much of the difference came from architecture alone.</p></details>
+ <details><summary>Why are some rename scores missing?</summary><p>We saved the first 800 characters of each response. All 234 Qwen Instruct patches fit. In every Dream-Coder log, those characters contained only the instructions or the original text. The ranges show how many edits could have been correct given what we saved.</p></details>
+ <details><summary>How can I verify the numbers?</summary><p>Download the <a href="spanbench-results.zip" download>results archive</a>, extract it and run <code>python3 check_tables.py</code> with Python 3.10 or later. No model or extra Python package is needed. The archive also identifies all 177 Wikipedia revisions and both Python data sources. The <a href="https://github.com/moonshot-s/spanbench">GitHub repository</a> and <a href="spanbench-code.zip" download>code archive</a> include the benchmark, verifiers, tests, adapter notes and analysis scripts. No software license is included. Contact the author about reuse. Neither download includes model weights or the original corpora.</p></details>
+ </div>
+</section>
+
+<section class="wrap section citation" id="cite">
+  <a class="cover" href="spanbench.pdf" target="_blank" rel="noopener" aria-label="Read the full SpanBench PDF"><img loading="lazy" src="cover.png" width="820" height="1060" alt="First page of the SpanBench paper"></a>
+  <div>
+    <p class="kicker">BibTeX</p>
+    <h2>Cite SpanBench</h2>
+    <p>An earlier version of this paper was accepted as a poster at the <a href="https://7amin.github.io/diffulm-neurips2026/papers.html" target="_blank" rel="noopener">DiffuLM Workshop at NeurIPS 2026</a>. The <a href="https://openreview.net/forum?id=tTHr8fPbXm" target="_blank" rel="noopener">OpenReview entry</a> uses the original subtitle.</p>
+    <pre class="bib"><code id="bibtex">@misc{shaik2026spanbench,
+  author = {Shaik, Ashraf},
+  title = {{SpanBench}: When Does Bidirectional Generation Help? Masked Diffusion for Multi-Span Infilling and Local Editing},
+  year = {2026},
+  url = {https://moonshot-s.github.io/spanbench/},
+  note = {An earlier version of this paper was accepted as a poster at the {DiffuLM} Workshop at {NeurIPS} 2026}
+}</code></pre>
+    <div class="actions"><button class="btn main" type="button" id="copy"><svg class="icon" aria-hidden="true"><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button><a class="btn" href="spanbench.bib" download>Download .bib</a><a href="spanbench.pdf" class="textlink" target="_blank" rel="noopener">Read paper</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap navrow"><a class="brand" href="#main"><img src="mark.svg" width="30" height="30" alt="">SpanBench</a><a href="mailto:ashaik@coreweave.com">ashaik@coreweave.com</a></div></footer>
+</body></html>

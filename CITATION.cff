@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the SpanBench paper if you use this benchmark."
+title: SpanBench
+type: software
+authors:
+  - family-names: Shaik
+    given-names: Ashraf
+    affiliation: CoreWeave
+repository-code: "https://github.com/moonshot-s/spanbench"
+url: "https://moonshot-s.github.io/spanbench/"
+preferred-citation:
+  type: generic
+  title: "SpanBench: When Does Bidirectional Generation Help? Masked Diffusion for Multi-Span Infilling and Local Editing"
+  authors:
+    - family-names: Shaik
+      given-names: Ashraf
+  year: 2026
+  url: "https://moonshot-s.github.io/spanbench/spanbench.pdf"

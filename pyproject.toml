@@ -1,0 +1,20 @@
+[project]
+name = "spanbench"
+version = "0.0.1"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+models = ["torch", "transformers", "accelerate"]
+# Adapter requirements are described in docs/dllm_llada2_infilling.md.
+dllm = ["torch", "transformers", "dllm"]
+viz = ["matplotlib"]
+# The optional spaCy linker also needs the en_core_web_sm model.
+ner = ["spacy"]
+dev = ["pytest", "matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["spanbench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

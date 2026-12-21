@@ -1,0 +1,32 @@
+dream  https://huggingface.co/Dream-org/Dream-Coder-v0-Base-7B/tree/2346ccd3be517d0d314152b988a3b9bafa7d6d63
+  87a257b04b17642a0688c98cd1df89c398bda4fee532d6f88b38a659ecb4ac8d  vocab.json
+  8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5  merges.txt
+  4a9ec53da4416c05d58d7f12f933e71c65190b530b2522c890a94a800a4d6e72  tokenizer_config.json
+qwen  https://huggingface.co/Qwen/Qwen2.5-Coder-7B/tree/0396a76181e127dfc13e5c5ec48a8cee09938b02
+  ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910  vocab.json
+  599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3  merges.txt
+  4a917e4772d9b246ef600e1c5d7d81e3a81ae9f3f2d10d78ccb02c86e5fb184a  tokenizer_config.json
+
+Identical token-to-ID mappings for 151,643 base vocabulary entries.
+Identical order for 151,387 byte-pair merges after ignoring the version header.
+Extra Dream-Coder tokens: {151665: '<|beginoftext|>', 151666: '<|mask|>'}
+
+The held-out environment log records the Dream-Coder revision. The Qwen
+run log identifies the model but does not pin a revision. The Qwen revision
+above is the published base model checked for this comparison. These are
+file comparisons. Matching vocabularies and merge rules alone do not prove
+identical behavior for all inputs or versions of a tokenizer library.
+
+To reproduce the check, download the three files listed for each revision.
+Put them in local directories named dream and qwen under the same parent.
+Run python3 analysis/check_tokenizers.py PARENT from the repository root.
+
+Section 8 uses the following additional file from the Qwen revision above.
+  c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539  tokenizer.json
+
+We used tokenizers 0.22.2 to encode each stripped identifier without adding
+special tokens. Tokenizing a name in isolation can give a different count
+from tokenizing it within a JSON response. The file first_name_lengths.csv
+reports the isolated counts. Recomputing them from the archived answers
+requires the original runs and analysis/name_lengths.py.
+The table checker needs only the CSV files.
