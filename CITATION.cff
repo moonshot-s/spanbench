@@ -15,4 +15,5 @@ preferred-citation:
     - family-names: Shaik
       given-names: Ashraf
   year: 2026
-  url: "https://moonshot-s.github.io/spanbench/spanbench.pdf"
+  doi: "10.48550/arXiv.2612.34167"
+  url: "https://arxiv.org/abs/2612.34167"

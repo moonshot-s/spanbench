@@ -2,7 +2,7 @@
 
 *Masked Diffusion for Multi-Span Infilling and Local Editing*
 
-[Paper](https://moonshot-s.github.io/spanbench/spanbench.pdf) · [Interactive results](https://moonshot-s.github.io/spanbench/) · [Data](https://moonshot-s.github.io/spanbench/spanbench-results.zip) · [BibTeX](https://moonshot-s.github.io/spanbench/spanbench.bib)
+[arXiv:2612.34167](https://arxiv.org/abs/2612.34167) · [PDF](https://arxiv.org/pdf/2612.34167) · [Interactive results](https://moonshot-s.github.io/spanbench/) · [Data](https://moonshot-s.github.io/spanbench/spanbench-results.zip) · [Citation](#citation)
 
 Ashraf Shaik, CoreWeave. An earlier version was accepted as a poster at the [DiffuLM Workshop at NeurIPS 2026](https://openreview.net/forum?id=tTHr8fPbXm).
 
@@ -53,6 +53,24 @@ The second command reads the development records produced by the first. The buil
 The repository and code download include `analysis/` and `results/`. To draw the figures from the included tables, install Matplotlib and run `python3 analysis/figures.py`. This writes three PDFs to `src/`.
 
 Scripts that replay predictions require the archived datasets and model logs. These are excluded from the public downloads. With those inputs available, set `SPANBENCH_ROOT` to the directory containing `data/`, `runs/` and `heldout/`. The statistical analysis also needs NumPy. Rebuilding the tasks alone cannot recover the saved model responses.
+
+## Citation
+
+[Download BibTeX](https://moonshot-s.github.io/spanbench/spanbench.bib) · [DOI](https://doi.org/10.48550/arXiv.2612.34167)
+
+```bibtex
+@misc{shaik2026spanbench,
+  author = {Shaik, Ashraf},
+  title = {{SpanBench}: When Does Bidirectional Generation Help?
+           Masked Diffusion for Multi-Span Infilling and Local Editing},
+  year = {2026},
+  eprint = {2612.34167},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  doi = {10.48550/arXiv.2612.34167},
+  url = {https://arxiv.org/abs/2612.34167}
+}
+```
 
 ## Contact
 
